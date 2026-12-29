@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PEBBLE &amp; GRANITE — Nordic Broadcast Curling</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23444e5c' stroke='%23fff' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23e03a2f'/%3E%3Crect x='14' y='9' width='4' height='14' rx='2' fill='%23ffe8e4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="viewport">
+    <div id="stage">
+      <canvas id="game-canvas" width="1280" height="800" aria-label="Pebble and Granite curling sheet"></canvas>
+
+      <!-- Top Broadcast Scoreboard -->
+      <header id="scoreboard">
+        <div class="team-card red" id="team-red">
+          <div class="team-dot red"></div>
+          <div class="team-info">
+            <div class="team-name">NORTHFJORD</div>
+            <div class="hammer-tag" id="red-hammer"></div>
+          </div>
+          <div class="team-score" id="red-total">0</div>
+        </div>
+
+        <div class="center-board">
+          <div class="status-strip">
+            <span class="pill end-pill" id="end-pill">END 1 / 4</span>
+            <span class="pill fgz-pill active" id="fgz-pill">FGZ 1/4</span>
+            <span class="pill mode-pill" id="mode-pill">1P vs AI · REGIONAL</span>
+          </div>
+          <table id="score-grid" aria-label="End by end scoreboard"></table>
+        </div>
+
+        <div class="team-card gold" id="team-gold">
+          <div class="team-score" id="gold-total">0</div>
+          <div class="team-info right">
+            <div class="team-name">SOLSTICE</div>
+            <div class="hammer-tag" id="gold-hammer"></div>
+          </div>
+          <div class="team-dot gold"></div>
+        </div>
+
+        <div class="board-actions">
+          <div class="lying-badge" id="lying-badge" data-team="none">HOUSE EMPTY</div>
+          <div class="icon-row">
+            <button type="button" id="btn-sound" title="Toggle Sound (M)" aria-label="Toggle Sound">🔊</button>
+            <button type="button" id="btn-help" title="Rules &amp; Controls (H)" aria-label="Help">?</button>
+            <button type="button" id="btn-restart" title="New Match" aria-label="New Match">↻</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Bottom Broadcast Dock (House Cam + Shot Console) -->
+      <footer id="dock">
+        <div class="pip-frame">
+          <canvas id="pip-canvas" width="148" height="148" aria-label="House Cam zoom view"></canvas>
+        </div>
+
+        <div class="console">
+          <div class="console-top">
+            <div class="turn-chip" id="turn-indicator" data-team="red">NORTHFJORD TO THROW</div>
+            <div class="status-hint" id="status-hint">Move mouse to place broom · Q/E curl · Hold Space or LMB to throw</div>
+            <div class="friction-chip" id="friction-readout">FRICTION 100%</div>
+          </div>
+
+          <div class="console-controls">
+            <div class="ctrl-group handle-group">
+              <div class="ctrl-label">HANDLE (Q/E)</div>
+              <div class="toggle-pair">
+                <button type="button" id="btn-ccw" class="handle-btn">↺ CCW</button>
+                <button type="button" id="btn-cw" class="handle-btn active">↻ CW</button>
+              </div>
+            </div>
+
+            <div class="ctrl-group power-group">
+              <div class="ctrl-label-row">
+                <span class="ctrl-label">DELIVERY WEIGHT</span>
+                <span class="weight-tag" id="weight-tag" data-weight="DRAW">DRAW</span>
+                <span class="mono-val" id="power-readout">38%</span>
+              </div>
+              <div class="power-track">
+                <div class="power-zones">
+                  <span style="width:18%">SHORT</span>
+                  <span style="width:15%">GUARD</span>
+                  <span style="width:17%">DRAW</span>
+                  <span style="width:22%">HIT</span>
+                  <span style="width:28%">PEEL</span>
+                </div>
+                <div class="power-fill" id="power-fill"></div>
+                <div class="power-marker" id="power-marker"></div>
+              </div>
+            </div>
+
+            <div class="ctrl-group sweep-group">
+              <div class="ctrl-label-row">
+                <span class="ctrl-label">SWEEP / STAMINA</span>
+                <span class="mono-val" id="sweep-pct">0%</span>
+              </div>
+              <div class="meter-stack">
+                <div class="bar sweep-bar"><div class="bar-fill" id="sweep-fill"></div></div>
+                <div class="bar stamina-bar"><div class="bar-fill" id="stamina-fill"></div></div>
+              </div>
+            </div>
+
+            <button type="button" id="btn-action" class="action-btn throw">HOLD TO THROW</button>
+          </div>
+        </div>
+      </footer>
+
+      <!-- Non-blocking Toast Banner -->
+      <div id="hud-toast" hidden></div>
+
+      <!-- Left-docked End Summary Card (keeps House & Caliper 100% visible!) -->
+      <section id="end-card" class="end-card" hidden>
+        <div class="card-kicker">OFFICIAL MEASUREMENT</div>
+        <h2 id="end-card-title">END 1 COMPLETE</h2>
+        <p id="end-card-sub">NORTHFJORD scores +2</p>
+        <table id="end-card-table" class="modal-table"></table>
+        <div class="hammer-transfer" id="end-card-hammer"></div>
+        <button type="button" id="btn-next-end" class="primary-btn">START END 2</button>
+      </section>
+
+      <!-- Title & Match Setup Overlay -->
+      <section id="title-overlay" class="modal-backdrop">
+        <div class="modal-card title-card">
+          <div class="card-kicker">NORDIC BROADCAST CURLING</div>
+          <h1>PEBBLE <span>&amp;</span> GRANITE</h1>
+          <p class="subtitle">Authentic top-down curling with pebbled-ice drag, true curl arcs, rhythmic sweeping, Free Guard Zone restoration, and tactical AI.</p>
+
+          <div class="setup-grid">
+            <div class="setup-item">
+              <label for="opt-mode">MODE</label>
+              <select id="opt-mode">
+                <option value="ai" selected>1P vs AI Skip</option>
+                <option value="local">2P Local</option>
+              </select>
+            </div>
+            <div class="setup-item">
+              <label for="opt-diff">AI DIFFICULTY</label>
+              <select id="opt-diff">
+                <option value="club">Club</option>
+                <option value="regional" selected>Regional</option>
+                <option value="master">Skip Master</option>
+              </select>
+            </div>
+            <div class="setup-item">
+              <label for="opt-ends">ENDS</label>
+              <select id="opt-ends">
+                <option value="2">2 Ends (Quick)</option>
+                <option value="4" selected>4 Ends (Standard)</option>
+                <option value="6">6 Ends (Extended)</option>
+              </select>
+            </div>
+            <div class="setup-item">
+              <label for="opt-stones">STONES / TEAM</label>
+              <select id="opt-stones">
+                <option value="6" selected>6 Stones</option>
+                <option value="8">8 Stones (WCF)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="quick-keys">
+            <span><kbd>Mouse</kbd> Place Broom</span>
+            <span><kbd>Q</kbd>/<kbd>E</kbd> Curl Handle</span>
+            <span><kbd>Space</kbd>/<kbd>LMB</kbd> Charge &amp; Sweep</span>
+            <span><kbd>Shift</kbd> Hurry Hard</span>
+          </div>
+
+          <button type="button" id="btn-start" class="primary-btn large">STEP ONTO THE ICE</button>
+        </div>
+      </section>
+
+      <!-- Help Overlay -->
+      <section id="help-overlay" class="modal-backdrop" hidden>
+        <div class="modal-card help-card">
+          <div class="card-kicker">RULES &amp; CONTROLS</div>
+          <h2>How to Play</h2>
+          <ul class="help-list">
+            <li><strong>Aiming:</strong> Move your cursor on the sheet (or press <kbd>↑</kbd>/<kbd>↓</kbd>) to place the skip's broom. The dotted arc previews curl without sweeping.</li>
+            <li><strong>Handle (Spin):</strong> Press <kbd>Q</kbd> (CCW, curls up/left) or <kbd>E</kbd> (CW, curls down/right).</li>
+            <li><strong>Throw:</strong> Hold <kbd>Space</kbd>, Left Mouse, or the Action button to sweep through the power bar. Release to launch. <kbd>Esc</kbd> or Right-click cancels charge.</li>
+            <li><strong>Sweeping:</strong> While your stone slides past the near hog line, hold <kbd>Space</kbd>/LMB to scrub the ice (hold <kbd>Shift</kbd> for <em>HURRY HARD!</em>). Sweeping cuts friction by 34% and straightens curl by 45%.</li>
+            <li><strong>Rules:</strong> <em>Hammer</em> throws last each end (scoring team loses hammer; blank end keeps it). <em>Free Guard Zone</em> protects opponent guards during the first 4 shots (5 in 8-stone mode). Short stones behind the far hog line are removed.</li>
+          </ul>
+          <button type="button" id="btn-close-help" class="primary-btn">BACK TO ICE</button>
+        </div>
+      </section>
+
+      <!-- Match Victory Overlay -->
+      <section id="victory-overlay" class="modal-backdrop" hidden>
+        <div class="modal-card victory-card">
+          <div class="card-kicker">FINAL SCORE</div>
+          <h2 id="victory-title">NORTHFJORD WINS!</h2>
+          <div class="victory-score" id="victory-score"></div>
+          <table id="victory-table" class="modal-table"></table>
+          <button type="button" id="btn-play-again" class="primary-btn large">PLAY AGAIN</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
