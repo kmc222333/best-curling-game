@@ -1,0 +1,6 @@
+[
+  { "name": "01-sheet-overview.jpeg", "query": "?shot=overview" },
+  { "name": "02-aim-power-curl.jpeg", "query": "?shot=aim" },
+  { "name": "03-sweep-collision.jpeg", "query": "?shot=collision" },
+  { "name": "04-end-scoring.jpeg", "query": "?shot=scoring" }
+]

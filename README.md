@@ -1,5 +1,9 @@
 # PEBBLE & GRANITE（《砾冰壶艺》）
 
+[![make.fun · best-curling-game-20261228-2125](https://make.fun/badge/best-curling-game-20261228-2125.svg)](https://make.fun/bounty/best-curling-game-20261228-2125?utm_source=github&utm_medium=readme&utm_campaign=best-curling-game-20261228-2125)
+[![rank](https://make.fun/badge/best-curling-game-20261228-2125/kmc222333/best-curling-game/rank.svg)](https://make.fun/bounty/best-curling-game-20261228-2125/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-curling-game-20261228-2125)
+[![reward](https://make.fun/badge/best-curling-game-20261228-2125/kmc222333/best-curling-game/reward.svg)](https://make.fun/bounty/best-curling-game-20261228-2125?utm_source=github&utm_medium=readme&utm_campaign=best-curling-game-20261228-2125)
+
 原创北欧转播级俯视离线桌面冰壶战术游戏——**100% 离线静态文件、零外部依赖、零网络请求**，桌面 Chrome 键鼠即开即玩。
 
 - **模式**：`1P vs AI Skip`（`Club` / `Regional` / `Skip Master` 三档难度）与 `2P Local` 本地双人轮流对战。
@@ -94,6 +98,8 @@ best-curling-game/
 
 ---
 
-## 待提交前补齐项（未自动提交）
+## 提交前核验状态（尚未正式提交）
 
-- 当前本机尚未拉入本赛道（`best-curling-game-20261228-2125`）官方 kit，因此暂未写入 `vendor/makefun-game.ts` 与 `main.ts`；正式提交前需从官方 kit 原样复制 `vendor/makefun-game.ts`、按官方模板补充 Node 22 `main.ts`、运行 `makefun init` 与 `kit check`，并经老板确认后再提交。
+- 已按 `best-curling-game-20261228-2125-kit` 原样接入 `vendor/makefun-game.ts`（sha256 与官方 kit 一致）、根目录 Node 22 `main.ts`、`shots.json` 与 `.makefun/owner.json`。
+- 已用 Node `v22.23.4` 实测双跑 `MAKEFUN_OUTPUT_DIR=/tmp/curling-out node main.ts`，`dossier.json`（`866,629` B）双跑 `sha256` 一致且 9 个源码文件零截断。
+- 待主 Agent 完成新建公开 GitHub 仓（`kmc222333/best-curling-game`）、`kit check` 全项核验并经老板确认后再正式提交。
